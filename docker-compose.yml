@@ -1,0 +1,54 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: medicare_db
+      MYSQL_USER: ${MEDICARE_DB_USERNAME:?Set MEDICARE_DB_USERNAME}
+      MYSQL_PASSWORD: ${MEDICARE_DB_PASSWORD:?Set MEDICARE_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+    volumes:
+      - medicare-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build: .
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/medicare_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      MEDICARE_DB_USERNAME: ${MEDICARE_DB_USERNAME:?Set MEDICARE_DB_USERNAME}
+      MEDICARE_DB_PASSWORD: ${MEDICARE_DB_PASSWORD:?Set MEDICARE_DB_PASSWORD}
+      MEDICARE_JWT_SECRET: ${MEDICARE_JWT_SECRET:?Set MEDICARE_JWT_SECRET}
+      MEDICARE_FRONTEND_ORIGIN: ${MEDICARE_FRONTEND_ORIGIN:-http://localhost:5173}
+      MEDICARE_BILLING_CURRENCY: ${MEDICARE_BILLING_CURRENCY:-INR}
+      MEDICARE_BOOTSTRAP_ADMIN_EMAIL: ${MEDICARE_BOOTSTRAP_ADMIN_EMAIL:-}
+      MEDICARE_BOOTSTRAP_ADMIN_PASSWORD: ${MEDICARE_BOOTSTRAP_ADMIN_PASSWORD:-}
+      MEDICARE_BOOTSTRAP_ADMIN_NAME: ${MEDICARE_BOOTSTRAP_ADMIN_NAME:-MediCare Administrator}
+      MEDICARE_MAIL_HOST: ${MEDICARE_MAIL_HOST:-}
+      MEDICARE_MAIL_PORT: ${MEDICARE_MAIL_PORT:-587}
+      MEDICARE_MAIL_USERNAME: ${MEDICARE_MAIL_USERNAME:-}
+      MEDICARE_MAIL_PASSWORD: ${MEDICARE_MAIL_PASSWORD:-}
+      MEDICARE_MAIL_FROM: ${MEDICARE_MAIL_FROM:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080/api}
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  medicare-mysql:

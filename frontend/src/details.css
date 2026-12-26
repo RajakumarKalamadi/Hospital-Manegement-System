@@ -1,0 +1,1 @@
+.record-list{display:flex;flex-direction:column}.record-item{display:flex;justify-content:space-between;gap:16px;padding:12px 3px;border-top:1px solid #eff1ef}.record-item b{font-size:11px;color:#304a3e}.record-item p{font-size:10px;color:#798780;margin:5px 0 0}.record-item time{font-size:9px;color:#98a29c;white-space:nowrap}
