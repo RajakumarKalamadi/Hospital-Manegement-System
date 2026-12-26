@@ -16,6 +16,14 @@ git push -u origin main
 ```
 
 Do not commit `.env` or put passwords in source files. `.env.example` contains placeholders only.
+The frontend `node_modules` folder is excluded because Vercel must install Linux-compatible dependencies from `frontend/package-lock.json`. If it was already committed, remove it from Git's index before pushing:
+
+```powershell
+git rm -r --cached frontend/node_modules
+git add .gitignore vercel.json
+git commit -m "Fix Vercel frontend build"
+git push
+```
 
 ## 2. Import it into Vercel
 
