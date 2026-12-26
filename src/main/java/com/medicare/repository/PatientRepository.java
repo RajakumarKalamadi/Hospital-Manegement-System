@@ -2,10 +2,7 @@ package com.medicare.repository;
 
 import com.medicare.entity.Patient;
 
-import jakarta.persistence.LockModeType;
-
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -23,7 +20,6 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
     @Query("select u.email from Patient p join p.user u where u.id = :userId")
     Optional<String> findUserEmailByUserId(@Param("userId") Long userId);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT p FROM Patient p WHERE p.id = :patientId")
+    @Query(value = "SELECT * FROM patients WHERE id = :patientId FOR UPDATE", nativeQuery = true)
     Optional<Patient> findByIdForUpdate(@Param("patientId") Long patientId);
 }

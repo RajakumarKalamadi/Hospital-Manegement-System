@@ -3,10 +3,7 @@ package com.medicare.repository;
 
 import com.medicare.entity.Doctor;
 
-import jakarta.persistence.LockModeType;
-
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -25,7 +22,6 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     List<Doctor> findByDepartmentId(Long departmentId);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT d FROM Doctor d WHERE d.id = :doctorId")
+    @Query(value = "SELECT * FROM doctors WHERE id = :doctorId FOR UPDATE", nativeQuery = true)
     Optional<Doctor> findByIdForUpdate(@Param("doctorId") Long doctorId);
 }

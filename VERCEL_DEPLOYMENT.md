@@ -1,6 +1,6 @@
 # Deploy MediCare to Vercel
 
-This repository is configured as one Vercel project with a Vite frontend and a Spring Boot container backend. `/api/*` is routed to Spring Boot and all other paths go to the frontend.
+This repository is configured as one Vercel project with a Vite frontend and a Spring Boot container backend. `/api/*` is routed to Spring Boot and all other paths go to the frontend. Both local and hosted deployments use MySQL-compatible databases.
 
 ## 1. Push the project to GitHub
 
@@ -35,15 +35,15 @@ In the Vercel project settings, add these variables for **Production**, **Previe
 
 | Variable | Value |
 | --- | --- |
-| `MEDICARE_DB_URL` | Your hosted MySQL JDBC URL, for example `jdbc:mysql://HOST:3306/medicare_db?useSSL=true&serverTimezone=UTC` |
-| `MEDICARE_DB_USERNAME` | The username created by your MySQL provider |
-| `MEDICARE_DB_PASSWORD` | That database user's password |
+| `MEDICARE_DB_URL` | TiDB JDBC URL, for example `jdbc:mysql://HOST:4000/medicare_db?sslMode=REQUIRED&serverTimezone=UTC` |
+| `MEDICARE_DB_USERNAME` | The complete TiDB username shown in its Connect dialog, including its account prefix |
+| `MEDICARE_DB_PASSWORD` | The password set for the TiDB user |
 | `MEDICARE_JWT_SECRET` | Base64 text representing at least 32 random bytes |
 | `PORT` | `8080` |
 | `MEDICARE_BOOTSTRAP_ADMIN_EMAIL` | Optional: admin email for a new empty database |
 | `MEDICARE_BOOTSTRAP_ADMIN_PASSWORD` | Optional: strong initial admin password for a new empty database |
 
-Use a managed MySQL database reachable from Vercel. The local MySQL service in `docker-compose.yml` does not deploy with Vercel. Keep its database name `medicare_db` (or change the URL accordingly). Flyway applies the project's migrations at startup.
+In TiDB Cloud, choose the **Starter** plan and **MySQL Compatible** mode. Keep the spending limit at `$0` to stay within the free allowance. Open the instance and click **Connect**. Copy the host and the complete username from the connection dialog. Create the database with `CREATE DATABASE IF NOT EXISTS medicare_db;`. Use port `4000` and TLS in the JDBC URL. Flyway creates the tables when the backend first starts.
 
 To create a JWT secret in Windows PowerShell 5.1, run this locally and paste only the printed result into Vercel:
 
@@ -53,7 +53,7 @@ $bytes = New-Object byte[] 32
 [Convert]::ToBase64String($bytes)
 ```
 
-Do not use the shown example database URL literally; replace `HOST` and use the connection options required by your provider. Keep the secret values private.
+Do not use the example database URL literally; replace `HOST` and keep the secret values private.
 
 ## 4. Set the backend port
 
